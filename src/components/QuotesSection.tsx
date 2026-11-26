@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   MessageSquareQuote,
   ZoomIn,
@@ -35,6 +35,7 @@ export const QuotesSection: React.FC = () => {
   const [quoteToDelete, setQuoteToDelete] = useState<Quote | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
 
   // Sync with Supabase on mount
   useEffect(() => {
@@ -121,24 +122,24 @@ export const QuotesSection: React.FC = () => {
   };
 
   return (
-    <section id="frases" className="py-24 md:py-32 px-6 max-w-6xl mx-auto">
+    <section id="frases" className="py-20 md:py-28 px-6 max-w-6xl mx-auto">
       {/* Header */}
-      <div className="text-center max-w-2xl mx-auto mb-16 md:mb-20">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/90 dark:bg-white/10 border border-sky-200/80 dark:border-white/10 text-sm text-sky-800 dark:text-sky-300 shadow-xs mb-4">
+      <div className="text-center max-w-2xl mx-auto mb-14 md:mb-18">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/95 dark:bg-white/10 border border-sky-200/70 dark:border-white/10 text-sm font-hand text-sky-800 dark:text-sky-300 shadow-xs mb-4">
           <MessageSquareQuote className="w-4 h-4 text-[#0284c7] dark:text-[#38bdf8]" />
-          <span>inside jokes & citas de madrugada</span>
+          <span>inside jokes &amp; citas de madrugada</span>
         </div>
-        <h2 className="text-4xl sm:text-5xl md:text-6xl text-slate-900 dark:text-white tracking-tight mb-4">
+        <h2 className="font-serif font-medium text-[clamp(2rem,4vw,3.25rem)] text-slate-900 dark:text-white tracking-tight leading-[1.12] mb-4">
           Frases Que Quedaron Para Siempre
         </h2>
-        <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg font-light mb-6">
+        <p className="text-slate-600 dark:text-slate-300 text-base font-normal leading-relaxed mb-6">
           Toca cualquier tarjeta para abrir la captura original y revivir la historia completa.
         </p>
 
         <button
           type="button"
           onClick={handleOpenAdd}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-sky-500/10 hover:bg-sky-500/20 text-[#0284c7] dark:text-[#38bdf8] border border-sky-300/40 dark:border-sky-500/30 font-medium text-sm transition-all hover:scale-[1.02] active:scale-[0.98] shadow-xs cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-sky-500/10 hover:bg-sky-500/18 text-[#0284c7] dark:text-[#38bdf8] border border-sky-300/40 dark:border-sky-500/30 font-semibold text-sm transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] shadow-xs cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Agregar nueva frase</span>
@@ -146,25 +147,28 @@ export const QuotesSection: React.FC = () => {
       </div>
 
       {/* Grid of Uniform Capture Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {quotes.map((item, i) => (
           <motion.div
             key={item.id}
-            initial={{ opacity: 0, y: 25 }}
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-50px' }}
-            transition={{ duration: 0.5, delay: i * 0.08 }}
-            whileHover={{ y: -6, transition: { duration: 0.2 } }}
+            viewport={{ once: true, margin: '-40px' }}
+            transition={{
+              duration: prefersReducedMotion ? 0 : 0.4,
+              delay: prefersReducedMotion ? 0 : i * 0.05,
+              ease: [0.23, 1, 0.32, 1],
+            }}
             onClick={() => setActiveImage(item)}
-            className="liquid-glass rounded-2xl p-4 sm:p-5 flex flex-col justify-between cursor-pointer border border-sky-100 dark:border-white/10 hover:border-sky-300 dark:hover:border-sky-400/50 hover:shadow-xl transition-all duration-300 group relative"
+            className="liquid-glass rounded-2xl p-4 sm:p-5 flex flex-col justify-between cursor-pointer hover:border-sky-300 dark:hover:border-sky-400/50 hover:-translate-y-1 hover:shadow-xl transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group relative"
           >
             {/* Top Bar: Category & Tag + Action Buttons */}
             <div className="flex items-center justify-between mb-3 text-xs">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/40 text-[#0284c7] dark:text-[#38bdf8] border border-sky-200 dark:border-white/10 font-semibold text-xs">
+                <span className="px-2.5 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/40 text-[#0284c7] dark:text-[#38bdf8] border border-sky-200/80 dark:border-white/10 font-semibold text-xs">
                   {item.category}
                 </span>
-                <span className="text-slate-500 dark:text-slate-400 text-xs flex items-center gap-1">
+                <span className="text-slate-500 dark:text-slate-400 text-xs flex items-center gap-1 font-medium">
                   <Sparkles className="w-3 h-3 text-[#0284c7] dark:text-[#38bdf8]" />
                   {item.author}
                 </span>
@@ -174,7 +178,8 @@ export const QuotesSection: React.FC = () => {
                   type="button"
                   onClick={(e) => handleOpenEdit(item, e)}
                   title="Editar frase"
-                  className="p-1 rounded-full hover:bg-[#0284c7] hover:text-white dark:hover:bg-[#38bdf8] dark:hover:text-slate-900 text-slate-500 dark:text-slate-400 transition-colors cursor-pointer"
+                  aria-label={`Editar frase ${item.title}`}
+                  className="p-1.5 rounded-full hover:bg-[#0284c7] hover:text-white dark:hover:bg-[#38bdf8] dark:hover:text-slate-900 text-slate-500 dark:text-slate-400 transition-colors duration-150 cursor-pointer active:scale-[0.95]"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
@@ -182,42 +187,43 @@ export const QuotesSection: React.FC = () => {
                   type="button"
                   onClick={(e) => handleOpenDelete(item, e)}
                   title="Eliminar frase"
-                  className="p-1 rounded-full hover:bg-red-600 hover:text-white dark:hover:bg-red-500 dark:hover:text-white text-slate-500 dark:text-slate-400 transition-colors cursor-pointer"
+                  aria-label={`Eliminar frase ${item.title}`}
+                  className="p-1.5 rounded-full hover:bg-red-600 hover:text-white dark:hover:bg-red-500 dark:hover:text-white text-slate-500 dark:text-slate-400 transition-colors duration-150 cursor-pointer active:scale-[0.95]"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
 
-            {/* Visual Capture Preview — Fixed Aspect Ratio */}
-            <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-900 border border-sky-100 dark:border-white/10 mb-4 group-hover:border-sky-300 dark:group-hover:border-sky-400/50 transition-colors">
+            {/* Visual Capture Preview — Fixed Aspect Ratio (zero CLS) */}
+            <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-900 border border-sky-100/80 dark:border-white/10 mb-4 group-hover:border-sky-300 dark:group-hover:border-sky-400/50 transition-colors duration-150">
               <img
                 src={item.imageUrl}
                 alt={item.title}
                 loading="lazy"
-                className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                className="w-full h-full object-cover object-center transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.02]"
               />
               {/* Hover overlay cue */}
-              <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                <div className="px-3 py-1.5 rounded-full bg-white/95 dark:bg-slate-900/95 text-slate-900 dark:text-white text-xs shadow-md flex items-center gap-1.5 transform scale-90 group-hover:scale-100 transition-transform">
+              <div className="absolute inset-0 bg-slate-900/25 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
+                <div className="px-3 py-1.5 rounded-full bg-white/95 dark:bg-slate-900/95 text-slate-900 dark:text-white text-xs font-medium shadow-md flex items-center gap-1.5">
                   <ZoomIn className="w-3.5 h-3.5 text-[#0284c7] dark:text-[#38bdf8]" />
-                  <span>Abrir captura y leer historia</span>
+                  <span>Abrir captura</span>
                 </div>
               </div>
             </div>
 
-            {/* Bottom Card Info — Balanced & Uniform */}
+            {/* Bottom Card Info */}
             <div>
-              <h3 className="text-xl sm:text-2xl text-slate-900 dark:text-white group-hover:text-[#0284c7] dark:group-hover:text-[#38bdf8] transition-colors leading-tight mb-2">
+              <h3 className="font-sans font-semibold text-lg text-slate-900 dark:text-white group-hover:text-[#0284c7] dark:group-hover:text-[#38bdf8] transition-colors duration-150 leading-snug mb-2">
                 {item.title}
               </h3>
 
-              <div className="pt-2.5 border-t border-sky-100 dark:border-white/10 flex items-center justify-between text-xs text-[#0284c7] dark:text-[#38bdf8] font-semibold">
+              <div className="pt-2.5 border-t border-sky-100/80 dark:border-white/10 flex items-center justify-between text-xs text-[#0284c7] dark:text-[#38bdf8] font-semibold">
                 <span className="flex items-center gap-1">
                   <ZoomIn className="w-3.5 h-3.5" />
                   <span>Ver captura e historia</span>
                 </span>
-                <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]" />
               </div>
             </div>
           </motion.div>
@@ -231,15 +237,17 @@ export const QuotesSection: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
             onClick={() => setActiveImage(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/75 backdrop-blur-md cursor-zoom-out"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/75 backdrop-blur-sm cursor-zoom-out"
           >
             <motion.div
-              initial={{ scale: 0.92, opacity: 0 }}
+              initial={prefersReducedMotion ? { opacity: 0 } : { scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.92, opacity: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { scale: 0.96, opacity: 0 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.2, ease: [0.23, 1, 0.32, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="relative max-w-3xl w-full rounded-3xl overflow-hidden bg-white dark:bg-[#0b1526] border border-sky-100 dark:border-white/10 p-5 sm:p-7 cursor-default shadow-2xl max-h-[90vh] flex flex-col"
+              className="relative max-w-3xl w-full rounded-3xl overflow-hidden bg-white dark:bg-[#0b1526] border border-sky-100 dark:border-white/10 p-5 sm:p-7 cursor-default shadow-2xl max-h-[90vh] flex flex-col origin-center"
             >
               {/* Action & Close Buttons */}
               <div className="absolute top-5 right-5 z-10 flex items-center gap-2">
@@ -278,7 +286,7 @@ export const QuotesSection: React.FC = () => {
                   <span className="text-slate-400 text-xs">•</span>
                   <span className="text-slate-600 dark:text-slate-300 text-xs">{activeImage.author}</span>
                 </div>
-                <h3 className="text-2xl sm:text-3xl text-slate-900 dark:text-white leading-tight">
+                <h3 className="font-serif font-medium text-2xl sm:text-3xl text-slate-900 dark:text-white leading-tight">
                   {activeImage.title}
                 </h3>
               </div>
@@ -300,7 +308,7 @@ export const QuotesSection: React.FC = () => {
                     <Sparkles className="w-3.5 h-3.5 text-[#0284c7] dark:text-[#38bdf8]" />
                     <span>Lo que se dijo en ese momento:</span>
                   </p>
-                  <blockquote className="text-xl sm:text-2xl text-slate-900 dark:text-white leading-relaxed">
+                  <blockquote className="font-hand text-xl sm:text-2xl text-slate-900 dark:text-white leading-relaxed">
                     {activeImage.quote}
                   </blockquote>
                 </div>

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   Disc3,
   Play,
@@ -177,6 +177,7 @@ export const AudioPlayer: React.FC = () => {
   const totalTracks = tracks.length;
   const currentTrack = tracks[activeIndex] ?? tracks[0];
 
+  const prefersReducedMotion = useReducedMotion();
   const isCurrentTrackSpotify = Boolean(
     currentTrack?.platform === 'spotify' ||
     (currentTrack?.src && isSpotifyUrl(currentTrack.src)) ||
@@ -511,11 +512,11 @@ export const AudioPlayer: React.FC = () => {
           <motion.div
             role="dialog"
             aria-label="Reproductor de música del squad"
-            initial={{ opacity: 0, y: -8, scale: 0.96, filter: 'blur(8px)' }}
-            animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, y: -8, scale: 0.96, filter: 'blur(8px)' }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed top-[72px] inset-x-4 mx-auto max-w-[352px] sm:inset-x-auto sm:mx-0 sm:max-w-none sm:w-[352px] sm:absolute sm:top-[calc(100%+14px)] sm:right-0 z-50 pointer-events-auto"
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.97 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.18, ease: [0.23, 1, 0.32, 1] }}
+            className="fixed top-[72px] inset-x-4 mx-auto max-w-[352px] sm:inset-x-auto sm:mx-0 sm:max-w-none sm:w-[352px] sm:absolute sm:top-[calc(100%+14px)] sm:right-0 z-50 pointer-events-auto origin-top-right"
           >
             <div className="relative flex flex-col items-center">
               {/* Soft ambient halo behind discs (only in disc mode) */}

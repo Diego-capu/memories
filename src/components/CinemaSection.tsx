@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   Film,
   Play,
@@ -33,6 +33,7 @@ export const CinemaSection: React.FC = () => {
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [videoToDelete, setVideoToDelete] = useState<SquadVideo | null>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
 
   // Fetch Supabase remote videos on mount
   useEffect(() => {
@@ -147,25 +148,19 @@ export const CinemaSection: React.FC = () => {
   };
 
   return (
-    <section id="cine" className="relative py-20 px-4 overflow-hidden">
-      {/* Background ambient decorative glow */}
-      <div
-        aria-hidden="true"
-        className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-sky-400/10 dark:bg-sky-500/10 rounded-full blur-3xl pointer-events-none"
-      />
-
-      <div className="relative max-w-5xl mx-auto">
+    <section id="cine" className="relative py-20 md:py-28 px-6 overflow-hidden">
+      <div className="relative max-w-6xl mx-auto">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-sky-50 dark:bg-sky-950/60 border border-sky-200/80 dark:border-sky-500/30 text-[#0284c7] dark:text-[#38bdf8] mb-3 shadow-xs">
-              <Film className="w-3.5 h-3.5" />
-              <span>Sala de Proyección</span>
+            <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-sm font-hand bg-white/95 dark:bg-white/10 border border-sky-200/70 dark:border-white/10 text-sky-800 dark:text-sky-300 mb-3 shadow-xs">
+              <Film className="w-3.5 h-3.5 text-[#0284c7] dark:text-[#38bdf8]" />
+              <span>sala de proyección</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">
-              Cine del Squad & Clips
+            <h2 className="font-serif font-medium text-[clamp(2rem,4vw,3.25rem)] text-slate-900 dark:text-white tracking-tight leading-[1.12]">
+              Cine del Squad &amp; Clips
             </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400 max-w-xl mt-1.5">
+            <p className="text-base text-slate-600 dark:text-slate-300 max-w-xl mt-2 leading-relaxed">
               Revive las mejores anécdotas, partidas en equipo y risas de madrugada compartidas desde YouTube o Google Drive.
             </p>
           </div>
@@ -173,7 +168,7 @@ export const CinemaSection: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsUploadModalOpen(true)}
-            className="inline-flex items-center gap-2 self-start md:self-auto px-4 py-2.5 rounded-2xl text-xs font-semibold bg-[#0284c7] hover:bg-[#0369a1] dark:bg-[#38bdf8] dark:hover:bg-sky-300 text-white dark:text-slate-950 shadow-md shadow-sky-950/10 dark:shadow-sky-500/10 transition-all cursor-pointer active:scale-95"
+            className="inline-flex items-center gap-2 self-start md:self-auto px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#0284c7] hover:bg-[#0369a1] dark:bg-[#38bdf8] dark:hover:bg-sky-300 text-white dark:text-slate-950 shadow-sm transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer active:scale-[0.98]"
           >
             <Plus className="w-4 h-4" />
             <span>Compartir clip</span>
@@ -182,7 +177,7 @@ export const CinemaSection: React.FC = () => {
 
         {/* Main Cinema Theater Player or Empty State */}
         {activeVideo ? (
-          <div className="relative rounded-3xl overflow-hidden bg-slate-950/90 dark:bg-[#070e1b] border border-sky-200/70 dark:border-white/12 shadow-2xl shadow-sky-950/15 dark:shadow-black/70 mb-10">
+          <div className="relative rounded-3xl overflow-hidden bg-slate-950 dark:bg-[#070e1b] border border-sky-200/70 dark:border-white/12 shadow-xl shadow-sky-950/10 dark:shadow-black/60 mb-10">
             {/* Screen 16:9 container */}
             <div className="relative w-full aspect-video bg-black/80 flex items-center justify-center">
               {isPlayingMain ? (
@@ -198,13 +193,23 @@ export const CinemaSection: React.FC = () => {
                 /* Facade Poster before playback */
                 <div
                   onClick={() => setIsPlayingMain(true)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setIsPlayingMain(true);
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Reproducir ${activeVideo.title}`}
                   className="relative w-full h-full cursor-pointer group flex items-center justify-center overflow-hidden"
                 >
                   {activeVideo.thumbnailUrl ? (
                     <img
                       src={activeVideo.thumbnailUrl}
                       alt={activeVideo.title}
-                      className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-95 group-hover:scale-102 transition-all duration-500"
+                      loading="lazy"
+                      className="absolute inset-0 w-full h-full object-cover opacity-85 group-hover:opacity-95 group-hover:scale-[1.01] transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
                     />
                   ) : (
                     /* Drive or fallback ambient gradient */
@@ -218,25 +223,26 @@ export const CinemaSection: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Dark gradient overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/40" />
+                  {/* Subtle gradient overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/30" />
 
-                  {/* Pulsing Play Button */}
+                  {/* Play Button */}
                   <motion.div
-                    whileHover={{ scale: 1.12 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="relative z-10 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#0284c7]/90 hover:bg-[#0284c7] dark:bg-[#38bdf8]/90 dark:hover:bg-[#38bdf8] text-white dark:text-slate-950 flex items-center justify-center shadow-xl shadow-sky-500/30 backdrop-blur-md"
+                    whileHover={prefersReducedMotion ? undefined : { scale: 1.06 }}
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
+                    transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
+                    className="relative z-10 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#0284c7]/95 hover:bg-[#0284c7] dark:bg-[#38bdf8]/95 dark:hover:bg-[#38bdf8] text-white dark:text-slate-950 flex items-center justify-center shadow-xl shadow-sky-500/25 backdrop-blur-md"
                   >
                     <Play className="w-7 h-7 sm:w-8 sm:h-8 fill-current translate-x-0.5" />
                   </motion.div>
 
                   {/* Floating Title on Poster */}
                   <div className="absolute bottom-4 inset-x-4 sm:bottom-6 sm:inset-x-6 z-10 flex flex-col gap-1">
-                    <span className="inline-flex items-center gap-1.5 self-start px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-black/60 text-sky-300 backdrop-blur-md border border-white/10">
+                    <span className="inline-flex items-center gap-1.5 self-start px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-black/60 text-sky-300 backdrop-blur-md border border-white/10">
                       <Sparkles className="w-3 h-3 text-sky-400" />
                       {activeVideo.tag}
                     </span>
-                    <h3 className="text-lg sm:text-2xl font-bold text-white drop-shadow-md truncate">
+                    <h3 className="text-lg sm:text-2xl font-semibold text-white drop-shadow-md truncate">
                       {activeVideo.title}
                     </h3>
                   </div>
@@ -273,7 +279,7 @@ export const CinemaSection: React.FC = () => {
                   onClick={() => openDeleteModal(activeVideo)}
                   title="Eliminar este clip"
                   aria-label={`Eliminar clip ${activeVideo.title}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 bg-red-50 hover:bg-red-100 dark:bg-red-500/10 dark:hover:bg-red-500/20 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 bg-red-50 hover:bg-red-100 dark:bg-red-500/10 dark:hover:bg-red-500/20 transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Eliminar</span>
@@ -283,7 +289,7 @@ export const CinemaSection: React.FC = () => {
                   href={activeVideo.originalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Ver en {activeVideo.platform === 'youtube' ? 'YouTube' : 'Drive'}</span>
@@ -292,11 +298,11 @@ export const CinemaSection: React.FC = () => {
             </div>
           </div>
         ) : (
-          <div className="relative rounded-3xl overflow-hidden bg-white/70 dark:bg-[#070e1b]/80 border border-dashed border-sky-300/60 dark:border-white/10 p-8 sm:p-14 mb-10 text-center flex flex-col items-center justify-center shadow-lg shadow-sky-950/5">
+          <div className="relative rounded-3xl overflow-hidden bg-white/75 dark:bg-[#070e1b]/80 border border-dashed border-sky-300/60 dark:border-white/10 p-8 sm:p-14 mb-10 text-center flex flex-col items-center justify-center shadow-lg shadow-sky-950/5">
             <div className="w-16 h-16 rounded-2xl bg-sky-50 dark:bg-sky-950/60 border border-sky-200/80 dark:border-sky-500/30 flex items-center justify-center text-[#0284c7] dark:text-[#38bdf8] mb-4">
               <Film className="w-8 h-8 stroke-1" />
             </div>
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
+            <h3 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">
               La Sala de Cine está lista
             </h3>
             <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mb-6 leading-relaxed">
@@ -305,7 +311,7 @@ export const CinemaSection: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsUploadModalOpen(true)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-semibold bg-[#0284c7] hover:bg-[#0369a1] dark:bg-[#38bdf8] dark:hover:bg-sky-300 text-white dark:text-slate-950 shadow-md shadow-sky-950/10 dark:shadow-sky-500/10 transition-all cursor-pointer active:scale-95"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold bg-[#0284c7] hover:bg-[#0369a1] dark:bg-[#38bdf8] dark:hover:bg-sky-300 text-white dark:text-slate-950 shadow-sm transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer active:scale-[0.98]"
             >
               <Plus className="w-4 h-4" />
               <span>Compartir el primer clip</span>
@@ -322,10 +328,10 @@ export const CinemaSection: React.FC = () => {
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] cursor-pointer ${
                   isSelected
                     ? 'bg-[#0284c7] text-white dark:bg-[#38bdf8] dark:text-slate-950 shadow-xs'
-                    : 'bg-white/80 hover:bg-white dark:bg-white/5 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 border border-sky-100 dark:border-white/10'
+                    : 'bg-white/85 hover:bg-white dark:bg-white/5 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 border border-sky-100 dark:border-white/10'
                 }`}
               >
                 {cat}
@@ -341,20 +347,26 @@ export const CinemaSection: React.FC = () => {
             <p className="text-sm">No hay clips en esta categoría aún.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredVideos.map((video) => {
               const isSelected = video.id === activeVideo.id;
               return (
                 <div
                   key={video.id}
                   onClick={() => handleSelectVideo(video)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleSelectVideo(video);
+                    }
+                  }}
                   role="button"
                   tabIndex={0}
                   aria-label={`Reproducir clip: ${video.title}`}
-                  className={`group relative flex flex-col rounded-2xl overflow-hidden cursor-pointer transition-all border ${
+                  className={`group relative flex flex-col rounded-2xl overflow-hidden cursor-pointer transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 border ${
                     isSelected
                       ? 'ring-2 ring-[#0284c7] dark:ring-[#38bdf8] border-transparent shadow-lg shadow-sky-950/10'
-                      : 'border-sky-100 dark:border-white/10 bg-white/80 dark:bg-[#0b1526]/80 hover:border-sky-300 dark:hover:border-sky-500/40 hover:shadow-md'
+                      : 'border-sky-100 dark:border-white/10 bg-white/85 dark:bg-[#0b1526]/85 hover:border-sky-300 dark:hover:border-sky-500/40 hover:shadow-md'
                   }`}
                 >
                   {/* Thumbnail Card */}
@@ -363,7 +375,8 @@ export const CinemaSection: React.FC = () => {
                       <img
                         src={video.thumbnailUrl}
                         alt={video.title}
-                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        loading="lazy"
+                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
                       />
                     ) : (
                       <div className="absolute inset-0 w-full h-full bg-gradient-to-br from-slate-800 to-sky-950 flex items-center justify-center">
@@ -372,12 +385,12 @@ export const CinemaSection: React.FC = () => {
                     )}
 
                     {/* Platform Tag */}
-                    <div className="absolute top-2 left-2">
+                    <div className="absolute top-2.5 left-2.5">
                       <span
-                        className={`px-1.5 py-0.5 rounded text-[10px] font-semibold tracking-wider uppercase backdrop-blur-md ${
+                        className={`px-2 py-0.5 rounded text-[10px] font-semibold tracking-wider uppercase backdrop-blur-md ${
                           video.platform === 'youtube'
-                            ? 'bg-red-600/85 text-white'
-                            : 'bg-emerald-600/85 text-white'
+                            ? 'bg-red-600/90 text-white'
+                            : 'bg-emerald-600/90 text-white'
                         }`}
                       >
                         {video.platform === 'youtube' ? 'YouTube' : 'Drive'}
@@ -393,7 +406,7 @@ export const CinemaSection: React.FC = () => {
                       }}
                       title="Eliminar clip"
                       aria-label={`Eliminar clip ${video.title}`}
-                      className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/60 hover:bg-red-600 text-white backdrop-blur-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all cursor-pointer z-10"
+                      className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-black/65 hover:bg-red-600 text-white backdrop-blur-md flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-[opacity,background-color,transform] duration-150 active:scale-[0.94] cursor-pointer z-10"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
